@@ -13,3 +13,18 @@ try {
 } catch {
   status.textContent = "Could not connect to the backend.";
 }
+
+try {
+  const response = await fetch("/api/demo-exercise");
+  if (!response.ok) {
+    throw new Error(`Demo exercise returned HTTP ${response.status}`);
+  }
+
+  const { url } = await response.json();
+  const link = document.querySelector("#demo-link");
+  link.href = url;
+  link.textContent = url;
+  document.querySelector("#demo-exercise").hidden = false;
+} catch {
+  document.querySelector("#demo-error").hidden = false;
+}

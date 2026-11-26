@@ -4,7 +4,7 @@ Open-source, self-hosted phishing awareness training for teams. MailPhish is des
 
 ## Project status
 
-MailPhish is in early development. The current starter serves a local web page that checks its connection to the FastAPI backend.
+MailPhish is in early development. The starter serves a web page with a shareable demo exercise link. The API supports scenario listing, template rendering, educational debrief content, and in-memory click analytics. Campaign management and email sending from the app are planned.
 
 ## Planned prototype
 
@@ -23,9 +23,24 @@ The prototype is scoped to a controlled training environment. AI can help draft 
 | [`frontend/src/`](frontend/src/) | Administrative views and participant learning pages. The frontend framework is open for discussion. |
 | [`templates/emails/`](templates/emails/) | HTML bodies for fictional training examples |
 
-The proposed local setup uses Docker Compose, SQLite, and a local test inbox.
+## Run with Docker Compose
 
-## Run the development starter
+With Docker and Compose installed, run this from the repository root.
+
+```sh
+docker compose up -d --build
+```
+
+- [MailPhish](http://127.0.0.1:8080/) serves the frontend and API.
+- [Mailpit](http://127.0.0.1:8025/) provides a local test inbox. Its SMTP service is reachable inside Compose at `mailpit:1025`. The current starter serves the UI and health endpoint. Sending messages from the app is planned.
+
+Explore the scenario endpoints in [Swagger UI](http://127.0.0.1:8080/docs). Click events are stored in memory and are cleared on restart. The current `click_through_rate` field is a placeholder containing the click count.
+
+Both web ports are bound to localhost. Set `MAILPHISH_PORT` or `MAILPIT_PORT` in a local `.env` file if a port is already in use. Run `docker compose down` to stop the stack. Mailpit's inbox is temporary in this setup.
+
+For an internal hostname, see the [internal deployment guide](docs/deployment.md) for DNS, HTTPS, and `BASE_URL` setup.
+
+## Develop with Python
 
 Use Python 3.11 or newer. Follow the [development guide](docs/development.md) to create a virtual environment and install dependencies with `pip`. Then run this from the repository root with the environment active.
 

@@ -2,10 +2,10 @@ import re
 from pathlib import Path
 from typing import Dict, Union
 from fastapi import HTTPException, status
-from app.schemas import ScenarioDetail
+from .schemas import ScenarioDetail
 
 # Points to the repository root (mailphish/)
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 TEMPLATES_DIR = PROJECT_ROOT / "templates" / "emails"
 
 

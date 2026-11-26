@@ -1,0 +1,18 @@
+services:
+  app:
+    build: .
+    environment:
+      BASE_URL: "${BASE_URL:-http://127.0.0.1:${MAILPHISH_PORT:-8080}}"
+    ports:
+      - "127.0.0.1:${MAILPHISH_PORT:-8080}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/health', timeout=2).close()"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  mailpit:
+    image: ghcr.io/axllent/mailpit:v1.33.1
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"

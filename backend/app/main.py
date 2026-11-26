@@ -1,8 +1,13 @@
+import os
+from pathlib import Path
+from urllib.parse import urlsplit
 from typing import Dict, List
 from fastapi import FastAPI, Query
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
-from app.parser import PROJECT_ROOT, TEMPLATES_DIR, TemplateParser
-from app.schemas import (
+from .parser import PROJECT_ROOT, TEMPLATES_DIR, TemplateParser
+from .schemas import (
     AggregateMetrics,
     DebriefResponse,
     RenderRequest,
@@ -11,6 +16,32 @@ from app.schemas import (
     ScenarioMetadata,
     TrackClickRequest,
 )
+
+FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend" / "src"
+DEMO_PATH = "/exercise/demo"
+
+
+def read_base_url() -> str:
+    value = os.environ.get("BASE_URL", "http://127.0.0.1:8000").strip().rstrip("/")
+    try:
+        url = urlsplit(value)
+        valid_port = url.port is None or 0 < url.port <= 65535
+    except ValueError as error:
+        raise ValueError("BASE_URL must be an HTTP or HTTPS origin.") from error
+
+    if (
+        url.scheme not in {"http", "https"}
+        or not url.hostname
+        or not valid_port
+        or url.username is not None
+        or url.path
+        or any(character.isspace() or character in "?#\\" for character in value)
+    ):
+        raise ValueError("BASE_URL must be an HTTP or HTTPS origin without a path or credentials.")
+    return value
+
+
+BASE_URL = read_base_url()
 
 app = FastAPI(
     title="Phishing Awareness Training Backend",
@@ -138,3 +169,22 @@ def get_analytics():
         clicks_by_brand=clicks_by_brand,
         clicks_by_trigger=clicks_by_trigger
     )
+
+
+@app.get("/api/health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@app.get("/api/demo-exercise")
+def demo_exercise_link() -> dict[str, str]:
+    return {"url": f"{BASE_URL}{DEMO_PATH}"}
+
+
+@app.get(DEMO_PATH, include_in_schema=False)
+def demo_exercise() -> FileResponse:
+    return FileResponse(FRONTEND_DIR / "exercise.html")
+
+
+# Register API routes above the frontend mount so the API handles them first.
+app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
