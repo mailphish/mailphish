@@ -1,0 +1,78 @@
+### MailPhish backend — manual test requests
+### Works with the VS Code "REST Client" extension and the JetBrains HTTP Client.
+### Run with Docker Compose (port 8080). For `fastapi dev`, switch @host to the :8000 line.
+
+@host = http://127.0.0.1:8080
+# @host = http://127.0.0.1:8000
+@template = templates/emails/01-microsoft-account-alert.html
+
+
+### 1. Health check
+GET {{host}}/api/health
+
+
+### 2. Demo exercise link
+GET {{host}}/api/demo-exercise
+
+
+### 3. List all scenarios (templates)
+GET {{host}}/api/v1/scenarios
+
+
+### 4. Inspect one scenario (full detail)
+GET {{host}}/api/v1/scenarios/inspect?file_path={{template}}
+
+
+### 5. Render a scenario (merge fields substituted, nothing sent)
+POST {{host}}/api/v1/scenarios/render
+Content-Type: application/json
+
+{
+  "file_path": "{{template}}",
+  "recipient_name": "Jan Novák",
+  "recipient_email": "jan.novak@firma.example",
+  "sender_display_name": "Pavel Dvořák",
+  "tracking_url": "http://127.0.0.1:8080/c/demo-token-123"
+}
+
+
+### 6. SEND the scenario via SMTP (check Mailpit at http://127.0.0.1:8025)
+POST {{host}}/api/v1/send
+Content-Type: application/json
+
+{
+  "file_path": "{{template}}",
+  "recipient_name": "Jan Novák",
+  "recipient_email": "jan.novak@firma.example",
+  "sender_display_name": "Pavel Dvořák",
+  "tracking_url": "http://127.0.0.1:8080/c/demo-token-123"
+}
+
+
+### 6b. Send a second scenario to a different recipient
+POST {{host}}/api/v1/send
+Content-Type: application/json
+
+{
+  "file_path": "templates/emails/03-zasilkovna-delivery.html",
+  "recipient_name": "Petra Svobodová",
+  "recipient_email": "petra.svobodova@firma.example"
+}
+
+
+### 7. Debrief content (red flags / triggers for the post-click page)
+GET {{host}}/api/v1/debrief?file_path={{template}}
+
+
+### 8. Track a click (in-memory)
+POST {{host}}/api/v1/track-click
+Content-Type: application/json
+
+{
+  "tracking_token": "demo-token-123",
+  "file_path": "{{template}}"
+}
+
+
+### 9. Aggregate analytics
+GET {{host}}/api/v1/analytics

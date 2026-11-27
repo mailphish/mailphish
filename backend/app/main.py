@@ -16,6 +16,7 @@ from .schemas import (
     ScenarioMetadata,
     TrackClickRequest,
 )
+from .mailer import send_email
 
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend" / "src"
 DEMO_PATH = "/exercise/demo"
@@ -39,6 +40,35 @@ def read_base_url() -> str:
     ):
         raise ValueError("BASE_URL must be an HTTP or HTTPS origin without a path or credentials.")
     return value
+
+def _render_scenario(payload: RenderRequest) -> RenderResponse:
+    """Loads a scenario and substitutes merge fields into all its parts."""
+    scenario = TemplateParser.load_scenario(payload.file_path)
+
+    replacements = {
+        "recipient_name": payload.recipient_name,
+        "recipient_email": payload.recipient_email,
+        "sender_display_name": payload.sender_display_name,
+        "tracking_url": payload.tracking_url,
+        "login_time": "Dnes, 14:32",
+        "login_location": "Praha, Česká republika",
+        "tracking_number": "Z78945612",
+        "pickup_point": "Z-BOX Hlavní 12, Praha",
+        "file_name": "Mzdy_Q4_navrh.xlsx",
+        **payload.custom_vars
+    }
+
+    txt_rendered = (
+        TemplateParser.render(scenario.txt_content, replacements)
+        if scenario.txt_content else None
+    )
+
+    return RenderResponse(
+        subject=TemplateParser.render(scenario.subject, replacements),
+        sender=TemplateParser.render(scenario.sender, replacements),
+        html_rendered=TemplateParser.render(scenario.html_content, replacements),
+        txt_rendered=txt_rendered
+    )
 
 
 BASE_URL = read_base_url()
@@ -86,34 +116,7 @@ def inspect_scenario(file_path: str = Query(..., example="templates/emails/05-go
 @app.post("/api/v1/scenarios/render", response_model=RenderResponse)
 def render_template(payload: RenderRequest):
     """Substitutes merge fields ({{recipient_name}}, {{tracking_url}}, etc.) into template."""
-    scenario = TemplateParser.load_scenario(payload.file_path)
-
-    replacements = {
-        "recipient_name": payload.recipient_name,
-        "recipient_email": payload.recipient_email,
-        "sender_display_name": payload.sender_display_name,
-        "tracking_url": payload.tracking_url,
-        "login_time": "Dnes, 14:32",
-        "login_location": "Praha, Česká republika",
-        "tracking_number": "Z78945612",
-        "pickup_point": "Z-BOX Hlavní 12, Praha",
-        "file_name": "Mzdy_Q4_navrh.xlsx",
-        **payload.custom_vars
-    }
-
-    html_rendered = TemplateParser.render(scenario.html_content, replacements)
-    txt_rendered = (
-        TemplateParser.render(scenario.txt_content, replacements)
-        if scenario.txt_content else None
-    )
-
-    return RenderResponse(
-        subject=TemplateParser.render(scenario.subject, replacements),
-        sender=TemplateParser.render(scenario.sender, replacements),
-        html_rendered=html_rendered,
-        txt_rendered=txt_rendered
-    )
-
+    return _render_scenario(payload)
 
 @app.post("/api/v1/track-click")
 def track_click(payload: TrackClickRequest):
@@ -185,6 +188,18 @@ def demo_exercise_link() -> dict[str, str]:
 def demo_exercise() -> FileResponse:
     return FileResponse(FRONTEND_DIR / "exercise.html")
 
+@app.post("/api/v1/send")
+def send_scenario(payload: RenderRequest):
+    """Renders the chosen scenario and sends it to recipient_email via SMTP (Mailpit)."""
+    rendered = _render_scenario(payload)
+    send_email(
+        to_email=payload.recipient_email,
+        subject=rendered.subject,
+        html_body=rendered.html_rendered,
+        sender=rendered.sender,
+        text_body=rendered.txt_rendered,
+    )
+    return {"status": "sent", "to": payload.recipient_email, "subject": rendered.subject}
 
 # Register API routes above the frontend mount so the API handles them first.
 app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

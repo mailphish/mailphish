@@ -1,6 +1,6 @@
 from typing import Dict, List, Optional
 from pydantic import BaseModel, EmailStr, Field
-
+from datetime import datetime
 
 class ScenarioMetadata(BaseModel):
     id: str
@@ -59,3 +59,45 @@ class AggregateMetrics(BaseModel):
     click_through_rate: float
     clicks_by_brand: Dict[str, int]
     clicks_by_trigger: Dict[str, int]
+
+
+#PLACEHOLDER CAMPAIGN DBO 
+class RecipientCreate(BaseModel):
+    name: str = "Jan Novák"
+    email: EmailStr = "jan.novak@firma.example"
+
+
+class CampaignCreate(BaseModel):
+    name: str = Field(..., example="Q4 Security Check")
+    file_path: str = Field(..., example="templates/emails/05-google-drive-shared-file.html")
+    recipients: List[RecipientCreate]
+
+
+class Recipient(BaseModel):
+    id: int
+    name: str
+    email: EmailStr
+    tracking_token: str
+    sent: bool = False
+    sent_at: Optional[datetime] = None
+    clicked: bool = False
+    clicked_at: Optional[datetime] = None
+
+
+class Campaign(BaseModel):
+    id: int
+    name: str
+    file_path: str
+    created_at: datetime
+    recipients: List[Recipient] = []
+
+
+class CampaignSummary(BaseModel):
+    id: int
+    name: str
+    file_path: str
+    created_at: datetime
+    total_recipients: int
+    emails_sent: int
+    total_clicks: int
+    click_through_rate: float
