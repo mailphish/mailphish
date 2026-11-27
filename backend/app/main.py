@@ -6,7 +6,9 @@ from fastapi import FastAPI, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager      
 from .parser import PROJECT_ROOT, TEMPLATES_DIR, TemplateParser
+from .database import init_db          
 from .schemas import (
     AggregateMetrics,
     DebriefResponse,
@@ -73,9 +75,17 @@ def _render_scenario(payload: RenderRequest) -> RenderResponse:
 
 BASE_URL = read_base_url()
 
+
+@asynccontextmanager                              
+async def lifespan(app: FastAPI):                
+      # Create database tables on startup (idempotent).
+      init_db()                                    
+      yield           
+
 app = FastAPI(
     title="Phishing Awareness Training Backend",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan 
 )
 
 app.add_middleware(

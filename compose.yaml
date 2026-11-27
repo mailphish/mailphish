@@ -3,6 +3,10 @@ services:
     build: .
     environment:
       BASE_URL: "${BASE_URL:-http://127.0.0.1:${MAILPHISH_PORT:-8080}}"
+      DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER:-mailphish}:${POSTGRES_PASSWORD:-mailphish}@db:5432/${POSTGRES_DB:-mailphish}"
+    depends_on:
+      db:
+        condition: service_healthy
     ports:
       - "127.0.0.1:${MAILPHISH_PORT:-8080}:8000"
     healthcheck:
@@ -12,7 +16,25 @@ services:
       retries: 5
       start_period: 10s
 
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER:-mailphish}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-mailphish}"
+      POSTGRES_DB: "${POSTGRES_DB:-mailphish}"
+    volumes:
+      - mailphish-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mailphish} -d ${POSTGRES_DB:-mailphish}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
   mailpit:
     image: ghcr.io/axllent/mailpit:v1.33.1
     ports:
       - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+
+volumes:
+  mailphish-db:
