@@ -18,12 +18,10 @@ Design notes
   clicks twice is counted correctly and you keep IP / user-agent / timestamps.
 """
 
-from __future__ import annotations
-
 import secrets
 from datetime import datetime, timezone
 from enum import Enum
-from typing import Optional
+from typing import List, Optional
 
 from sqlmodel import Field, Relationship, SQLModel
 
@@ -78,7 +76,7 @@ class User(SQLModel, table=True):
     created_at: datetime = Field(default_factory=utcnow)
     last_login_at: Optional[datetime] = None
 
-    sessions: list["Session"] = Relationship(
+    sessions: List["Session"] = Relationship(
         back_populates="user",
         sa_relationship_kwargs={"cascade": "all, delete-orphan"},
     )
@@ -118,11 +116,11 @@ class Campaign(SQLModel, table=True):
     status: CampaignStatus = Field(default=CampaignStatus.draft)
     created_at: datetime = Field(default_factory=utcnow)
 
-    recipients: list["Recipient"] = Relationship(
+    recipients: List["Recipient"] = Relationship(
         back_populates="campaign",
         sa_relationship_kwargs={"cascade": "all, delete-orphan"},
     )
-    events: list["Event"] = Relationship(
+    events: List["Event"] = Relationship(
         back_populates="campaign",
         sa_relationship_kwargs={"cascade": "all, delete-orphan"},
     )
@@ -153,7 +151,7 @@ class Recipient(SQLModel, table=True):
     reported_at: Optional[datetime] = None
 
     campaign: Optional[Campaign] = Relationship(back_populates="recipients")
-    events: list["Event"] = Relationship(
+    events: List["Event"] = Relationship(
         back_populates="recipient",
         sa_relationship_kwargs={"cascade": "all, delete-orphan"},
     )

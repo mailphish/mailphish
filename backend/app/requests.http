@@ -76,3 +76,106 @@ Content-Type: application/json
 
 ### 9. Aggregate analytics
 GET {{host}}/api/v1/analytics
+
+
+###############################################################################
+# CAMPAIGN MANAGEMENT (persisted to Postgres)
+#
+# Run these top-to-bottom. Request #10 is a *named* request (# @name ...), and
+# the later requests read its captured response inline with
+#   {{createCampaign.response.body.$.id}}
+# so you must send #10 first; after that, #12-#16, #21 and #22 resolve the id
+# and token automatically. (No `@var =` lines here: in REST Client those would
+# be parsed as part of the request body and corrupt the JSON.)
+# JetBrains HTTP Client: capture the values in a > {% client.global.set(...) %}
+# response handler on #10 instead of the inline reference.
+###############################################################################
+
+### 10. Create a campaign (draft) with a list of recipients
+# @name createCampaign
+POST {{host}}/api/v1/campaigns
+Content-Type: application/json
+
+{
+  "name": "Q4 Security Check",
+  "file_path": "{{template}}",
+  "recipients": [
+    { "name": "Jan Novák", "email": "jan.novak@firma.example" },
+    { "name": "Petra Svobodová", "email": "petra.svobodova@firma.example" }
+  ]
+}
+
+
+### 11. List all campaigns (summaries, including the real click-through rate)
+GET {{host}}/api/v1/campaigns
+
+
+### 12. Get the created campaign with its full recipient list + tokens
+GET {{host}}/api/v1/campaigns/{{createCampaign.response.body.$.id}}
+
+
+### 13. Campaign summary only (total / delivered / clicked / CTR) — before sending
+GET {{host}}/api/v1/campaigns/{{createCampaign.response.body.$.id}}/summary
+
+
+### 14. SEND the campaign — mails every not-yet-sent recipient (check Mailpit)
+POST {{host}}/api/v1/campaigns/{{createCampaign.response.body.$.id}}/send
+
+
+### 15. Simulate recipient #1 clicking their tracked link
+###     Logs a persistent click event and 302-redirects to the debrief page.
+GET {{host}}/c/{{createCampaign.response.body.$.recipients[0].tracking_token}}
+
+
+### 16. Summary again — emails_sent and clicks/CTR should now be updated
+GET {{host}}/api/v1/campaigns/{{createCampaign.response.body.$.id}}/summary
+
+
+### 17. Create a second campaign (named) to inspect the send-result shape
+# @name createCampaignMixed
+POST {{host}}/api/v1/campaigns
+Content-Type: application/json
+
+{
+  "name": "Delivery demo",
+  "file_path": "templates/emails/03-zasilkovna-delivery.html",
+  "recipients": [
+    { "name": "Petra Svobodová", "email": "petra.svobodova@firma.example" }
+  ]
+}
+
+
+### 18. Send it — response reports sent vs failed counts and any failures[]
+POST {{host}}/api/v1/campaigns/{{createCampaignMixed.response.body.$.id}}/send
+
+
+### 19. Validation check — creating a campaign with no recipients returns 422
+POST {{host}}/api/v1/campaigns
+Content-Type: application/json
+
+{
+  "name": "No recipients",
+  "file_path": "{{template}}",
+  "recipients": []
+}
+
+
+### 20. Validation check — creating a campaign with a bad template path returns 404
+POST {{host}}/api/v1/campaigns
+Content-Type: application/json
+
+{
+  "name": "Bad template",
+  "file_path": "templates/emails/does-not-exist.html",
+  "recipients": [
+    { "name": "Jan Novák", "email": "jan.novak@firma.example" }
+  ]
+}
+
+
+### 21. Delete the created campaign (cascades its recipients + events) — expect 204
+DELETE {{host}}/api/v1/campaigns/{{createCampaign.response.body.$.id}}
+
+
+### 22. Confirm it's gone — expect 404
+GET {{host}}/api/v1/campaigns/{{createCampaign.response.body.$.id}}

@@ -61,7 +61,10 @@ class AggregateMetrics(BaseModel):
     clicks_by_trigger: Dict[str, int]
 
 
-#PLACEHOLDER CAMPAIGN DBO 
+# --------------------------------------------------------------------------- #
+# Campaign API schemas (see routers/campaigns.py). The SQLModel tables in
+# models.py are the storage layer; these are the request/response shapes.
+# --------------------------------------------------------------------------- #
 class RecipientCreate(BaseModel):
     name: str = "Jan Novák"
     email: EmailStr = "jan.novak@firma.example"
@@ -101,3 +104,17 @@ class CampaignSummary(BaseModel):
     emails_sent: int
     total_clicks: int
     click_through_rate: float
+
+
+class CampaignSendFailure(BaseModel):
+    email: EmailStr
+    error: str
+
+
+class CampaignSendResult(BaseModel):
+    campaign_id: int
+    status: str
+    total_recipients: int
+    sent: int
+    failed: int
+    failures: List[CampaignSendFailure] = []
