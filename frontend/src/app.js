@@ -1,30 +1,42 @@
-const status = document.querySelector("#api-status");
+import { api } from "./js/api.js";
+import { alertBox, view } from "./js/ui.js";
+import { renderDetail } from "./js/pages/detail.js";
+import { renderList } from "./js/pages/list.js";
+import { renderNew } from "./js/pages/new.js";
 
-try {
-  const response = await fetch("/api/health");
-  if (!response.ok) {
-    throw new Error(`Health check returned HTTP ${response.status}`);
+let cleanupPage = null;
+
+async function route() {
+  cleanupPage?.();
+  cleanupPage = null;
+
+  const hash = location.hash || "#/";
+  const campaignId = hash.match(/^#\/campaign\/(\d+)$/)?.[1];
+
+  try {
+    if (hash === "#/new") await renderNew();
+    else if (campaignId) cleanupPage = await renderDetail(Number(campaignId));
+    else await renderList();
+  } catch (error) {
+    view.innerHTML = `${alertBox("error", error.message)}
+      <a class="btn btn-secondary" href="#/">Zpět na kampaně</a>`;
   }
-
-  const result = await response.json();
-  status.textContent = result.status === "ok"
-    ? "Backend connected."
-    : "Unexpected backend status.";
-} catch {
-  status.textContent = "Could not connect to the backend.";
+  window.scrollTo(0, 0);
 }
 
-try {
-  const response = await fetch("/api/demo-exercise");
-  if (!response.ok) {
-    throw new Error(`Demo exercise returned HTTP ${response.status}`);
+async function checkBackend() {
+  const status = document.querySelector("#api-status");
+  try {
+    const { status: health } = await api("/api/health");
+    const ok = health === "ok";
+    status.textContent = ok ? "Backend připojen" : "Neočekávaný stav";
+    status.classList.add(ok ? "ok" : "err");
+  } catch {
+    status.textContent = "Backend nedostupný";
+    status.classList.add("err");
   }
-
-  const { url } = await response.json();
-  const link = document.querySelector("#demo-link");
-  link.href = url;
-  link.textContent = url;
-  document.querySelector("#demo-exercise").hidden = false;
-} catch {
-  document.querySelector("#demo-error").hidden = false;
 }
+
+window.addEventListener("hashchange", route);
+route();
+checkBackend();

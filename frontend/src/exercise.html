@@ -1,20 +1,68 @@
 <!doctype html>
-<html lang="en">
+<html lang="cs">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Demo exercise | MailPhish</title>
+    <meta name="robots" content="noindex">
+    <title>Cvičný phishing | MailPhish</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%232f5bea%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27sans-serif%27 font-size=%2717%27 font-weight=%27700%27 fill=%27white%27 text-anchor=%27middle%27%3EM%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/exercise.css">
   </head>
   <body>
-    <main>
-      <h1>MailPhish demo exercise</h1>
-      <p>This page demonstrates where a MailPhish training link leads.</p>
-      <h2>Before opening an email link</h2>
-      <ul>
-        <li>Check whether the sender and request are expected.</li>
-        <li>Inspect the link destination and look for an unfamiliar domain.</li>
-        <li>Report suspicious messages through your organization's reporting channel.</li>
-      </ul>
+    <div class="phish-banner" role="alert">
+      <div class="phish-banner-inner">
+        <span class="phish-icon" aria-hidden="true">!</span>
+        <div>
+          <strong>Toto byl cvičný phishingový e-mail.</strong>
+          <span>Nic se nestalo. Šlo o bezpečnostní školení vaší firmy a nikam jste nezadali žádné údaje.</span>
+        </div>
+      </div>
+    </div>
+
+    <main class="learn">
+      <section class="learn-hero">
+        <h1>Kliknuli jste na odkaz v podvodném e-mailu</h1>
+        <p>Nebojte, tentokrát šlo jen o simulaci. Skutečný útočník by vás ale teď mohl dovést na falešnou přihlašovací stránku a získat vaše heslo. Věnujte prosím dvě minuty tomu, jak takový e-mail příště poznat.</p>
+      </section>
+
+      <section class="card card-pad">
+        <h2>Co je phishing?</h2>
+        <p>Phishing je podvodný e-mail (nebo SMS či zpráva), který se vydává za někoho důvěryhodného, třeba za Microsoft, Google, přepravní společnost nebo kolegu. Cílem je přimět vás kliknout na odkaz, zadat heslo, zaplatit nebo otevřít přílohu. Útočníci proto hrají na emoce: spěch, strach, zvědavost nebo autoritu.</p>
+      </section>
+
+      <section class="card card-pad">
+        <h2>Nejčastější varovné signály</h2>
+        <ul class="flags">
+          <li>Adresa odesílatele se jen podobá té skutečné, např. <code>micr0soft-verify.example</code> místo <code>microsoft.com</code>.</li>
+          <li>Odkaz nebo tlačítko vede jinam než na oficiální web dané služby.</li>
+          <li>E-mail tlačí na rychlou reakci: „do 24 hodin“, „účet bude zablokován“, „poslední upozornění“.</li>
+          <li>Po vás chce heslo, platbu kartou nebo otevření nečekané přílohy.</li>
+          <li>Nečekaný e-mail, i když vypadá jako běžná notifikace, třeba sdílený soubor nebo zásilka.</li>
+        </ul>
+      </section>
+
+      <section class="card card-pad">
+        <h2>Jak phishing poznat</h2>
+        <ul class="tips">
+          <li><b>Zkontrolujte odesílatele.</b> Podívejte se na celou adresu, ne jen na zobrazené jméno.</li>
+          <li><b>Najeďte myší na odkaz, než kliknete.</b> Pokud adresa nevede na oficiální web dané služby, neklikejte.</li>
+          <li><b>Pozor na spěch a nátlak.</b> Skutečné firmy takhle tlačí jen výjimečně.</li>
+          <li><b>Nezadávejte heslo přes odkaz z e-mailu.</b> Přihlaste se raději ručně přes adresu, kterou znáte, nebo přes aplikaci.</li>
+          <li><b>Nečekaná platba nebo příloha?</b> Ověřte si ji jiným kanálem, třeba telefonem nebo osobně.</li>
+        </ul>
+      </section>
+
+      <section class="card card-pad">
+        <h2>Co dělat, když přijde podezřelý e-mail</h2>
+        <ol class="tips">
+          <li>Na nic neklikejte a neodpovídejte.</li>
+          <li>Nahlaste e-mail IT oddělení nebo správci bezpečnosti.</li>
+          <li>Pokud jste už zadali heslo, ihned ho změňte a dejte vědět IT.</li>
+        </ol>
+      </section>
+
+      <p class="learn-foot">Tuto stránku zobrazila aplikace MailPhish v rámci školení bezpečnostního povědomí.</p>
     </main>
   </body>
 </html>

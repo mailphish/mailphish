@@ -1,0 +1,107 @@
+.phish-banner {
+  background: #c62828;
+  color: #fff;
+}
+.phish-banner-inner {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px 16px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.phish-banner strong {
+  display: block;
+  font-size: 1.1rem;
+}
+.phish-banner span {
+  opacity: 0.95;
+}
+.phish-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff;
+  color: #c62828;
+  font-weight: 800;
+  font-size: 1.2rem;
+  display: grid;
+  place-items: center;
+}
+
+.learn {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 32px 16px 56px;
+}
+.learn-hero {
+  margin-bottom: 24px;
+}
+.learn-hero h1 {
+  font-size: 1.7rem;
+  margin-bottom: 10px;
+}
+.learn-hero p {
+  color: var(--muted);
+  font-size: 1.05rem;
+  margin: 0;
+}
+.learn .card + .card {
+  margin-top: 16px;
+}
+.learn h2 {
+  margin-bottom: 10px;
+}
+.learn p {
+  margin: 0;
+}
+
+.flags {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.flags li {
+  padding: 10px 14px 10px 38px;
+  border-radius: 8px;
+  background: var(--danger-soft);
+  position: relative;
+}
+.flags li::before {
+  content: "!";
+  position: absolute;
+  left: 12px;
+  top: 11px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--danger);
+  color: var(--surface);
+  font-size: 0.75rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.tips {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 10px;
+}
+code {
+  background: var(--surface-2);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+
+.learn .learn-foot {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-top: 28px;
+}
