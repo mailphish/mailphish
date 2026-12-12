@@ -1,9 +1,8 @@
 from pathlib import Path
 from typing import Dict, List
-from fastapi import FastAPI, Query
+from fastapi import Depends, FastAPI, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from .parser import PROJECT_ROOT, TEMPLATES_DIR, TemplateParser
 from .database import init_db
@@ -20,6 +19,7 @@ from .schemas import (
     TrackClickRequest,
 )
 from .mailer import send_email
+from .auth import initialize_admin, require_admin, router as auth_router
 
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend" / "src"
 
@@ -28,6 +28,7 @@ FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend" / "src"
 async def lifespan(app: FastAPI):
     # Create database tables on startup (idempotent).
     init_db()
+    initialize_admin()
     yield
 
 
@@ -37,20 +38,12 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
 # In-memory storage for click events (legacy demo analytics; the persistent,
 # per-campaign click tracking lives in routers/tracking.py and routers/campaigns.py).
 db_click_events: List[Dict[str, str]] = []
 
 
-@app.get("/api/v1/scenarios", response_model=List[ScenarioMetadata])
+@app.get("/api/v1/scenarios", response_model=List[ScenarioMetadata], dependencies=[Depends(require_admin)])
 def list_scenarios():
     """Scans templates/emails/ and returns metadata for all .html scenarios."""
     if not TEMPLATES_DIR.exists():
@@ -67,19 +60,19 @@ def list_scenarios():
     return scenarios
 
 
-@app.get("/api/v1/scenarios/inspect", response_model=ScenarioDetail)
+@app.get("/api/v1/scenarios/inspect", response_model=ScenarioDetail, dependencies=[Depends(require_admin)])
 def inspect_scenario(file_path: str = Query(..., example="templates/emails/05-google-drive-shared-file.html")):
     """Parses and returns full scenario details by template path."""
     return TemplateParser.load_scenario(file_path)
 
 
-@app.post("/api/v1/scenarios/render", response_model=RenderResponse)
+@app.post("/api/v1/scenarios/render", response_model=RenderResponse, dependencies=[Depends(require_admin)])
 def render_template(payload: RenderRequest):
     """Substitutes merge fields ({{recipient_name}}, {{tracking_url}}, etc.) into template."""
     return render_scenario(payload)
 
 
-@app.post("/api/v1/track-click")
+@app.post("/api/v1/track-click", dependencies=[Depends(require_admin)])
 def track_click(payload: TrackClickRequest):
     """Registers recipient link click event (legacy in-memory demo counter)."""
     db_click_events.append({
@@ -105,7 +98,7 @@ def get_debrief(file_path: str = Query(..., example="templates/emails/05-google-
     )
 
 
-@app.get("/api/v1/analytics", response_model=AggregateMetrics)
+@app.get("/api/v1/analytics", response_model=AggregateMetrics, dependencies=[Depends(require_admin)])
 def get_analytics():
     """Calculates click metrics broken down by brand and psychological trigger
     (legacy in-memory demo; per-campaign analytics live under /api/v1/campaigns)."""
@@ -151,7 +144,7 @@ def demo_exercise() -> FileResponse:
     return FileResponse(FRONTEND_DIR / "exercise.html")
 
 
-@app.post("/api/v1/send")
+@app.post("/api/v1/send", dependencies=[Depends(require_admin)])
 def send_scenario(payload: RenderRequest):
     """Renders the chosen scenario and sends it to recipient_email via SMTP (Mailpit)."""
     rendered = render_scenario(payload)
@@ -166,7 +159,8 @@ def send_scenario(payload: RenderRequest):
 
 
 # Register API routers above the frontend mount so the API handles them first.
-app.include_router(campaigns.router)
+app.include_router(auth_router)
+app.include_router(campaigns.router, dependencies=[Depends(require_admin)])
 app.include_router(tracking.router)
 
 # The frontend mount is last: it serves everything not claimed by an API route.

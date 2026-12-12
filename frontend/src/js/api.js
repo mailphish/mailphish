@@ -14,7 +14,12 @@ export async function api(path, { method = "GET", body } = {}) {
   if (response.status === 204) return null;
 
   const data = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(errorMessage(response.status, data));
+  if (!response.ok) {
+    if (response.status === 401 && !path.startsWith("/api/auth/")) location.reload();
+    const error = new Error(errorMessage(response.status, data));
+    error.status = response.status;
+    throw error;
+  }
   return data;
 }
 

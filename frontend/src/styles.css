@@ -74,6 +74,14 @@ h2 {
 }
 
 /* ---------- Layout ---------- */
+[hidden] {
+  display: none !important;
+}
+
+.login-form {
+  max-width: 420px;
+}
+
 .topbar {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
