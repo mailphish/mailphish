@@ -4,10 +4,11 @@ import { alertBox, setPage, view } from "../ui.js";
 export function renderLogin(onLogin) {
   setPage("Přihlášení");
   view.innerHTML = `
-    <div class="page-head"><div>
+    <div class="login-page">
+    <div class="login-head">
       <h1>Přihlášení do administrace</h1>
       <p>Přihlaste se pro správu kampaní a zobrazení výsledků.</p>
-    </div></div>
+    </div>
     <div id="login-error" role="alert"></div>
     <form class="card card-pad login-form" id="login-form">
       <div class="field">
@@ -19,7 +20,8 @@ export function renderLogin(onLogin) {
         <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="1024">
       </div>
       <button class="btn btn-primary" type="submit">Přihlásit se</button>
-    </form>`;
+    </form>
+    </div>`;
 
   const form = view.querySelector("#login-form");
   form.addEventListener("submit", async (event) => {
