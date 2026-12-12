@@ -286,6 +286,17 @@ tr.clickable:hover td {
   font-size: 0.85rem;
   color: var(--muted);
 }
+.cell-email {
+  max-width: 320px;
+}
+.nowrap,
+.rate-cell > span {
+  white-space: nowrap;
+}
+.cell-subject {
+  display: block;
+  overflow-wrap: anywhere;
+}
 
 /* ---------- Badges ---------- */
 .badge {
