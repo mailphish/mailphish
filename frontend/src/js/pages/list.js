@@ -19,7 +19,7 @@ const EMPTY_STATE = `
   </div>`;
 
 export async function renderList() {
-  setPage("Kampaně", "list");
+  setPage("Kampaně");
   const [campaigns, scenarios] = await Promise.all([api("/api/v1/campaigns"), getScenarios()]);
 
   if (campaigns.length === 0) {

@@ -16,14 +16,12 @@ async function route() {
 
   try {
     await api("/api/auth/me");
-    document.querySelector("#admin-nav").hidden = false;
     document.querySelector("#logout-btn").hidden = false;
     if (hash === "#/new") await renderNew();
     else if (campaignId) cleanupPage = await renderDetail(Number(campaignId));
     else await renderList();
   } catch (error) {
     if (error.status === 401) {
-      document.querySelector("#admin-nav").hidden = true;
       document.querySelector("#logout-btn").hidden = true;
       renderLogin(route);
       return;
@@ -32,19 +30,6 @@ async function route() {
       <a class="btn btn-secondary" href="#/">Zpět na kampaně</a>`;
   }
   window.scrollTo(0, 0);
-}
-
-async function checkBackend() {
-  const status = document.querySelector("#api-status");
-  try {
-    const { status: health } = await api("/api/health");
-    const ok = health === "ok";
-    status.textContent = ok ? "Backend připojen" : "Neočekávaný stav";
-    status.classList.add(ok ? "ok" : "err");
-  } catch {
-    status.textContent = "Backend nedostupný";
-    status.classList.add("err");
-  }
 }
 
 window.addEventListener("hashchange", route);
@@ -57,4 +42,3 @@ document.querySelector("#logout-btn").addEventListener("click", async () => {
   }
 });
 route();
-checkBackend();

@@ -12,7 +12,7 @@ const PREVIEW_SAMPLE = {
 };
 
 export async function renderNew() {
-  setPage("Nová kampaň", "new");
+  setPage("Nová kampaň");
   const scenarios = await getScenarios();
   const sendable = [...scenarios.values()].filter((scenario) => !scenario.is_reference);
 

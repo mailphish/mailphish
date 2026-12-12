@@ -66,8 +66,8 @@ Tests use a temporary SQLite database, provision a test admin, and replace SMTP 
 ## How the frontend connects
 
 1. Open [the local frontend](http://127.0.0.1:8000/). FastAPI serves `frontend/src/index.html` and its JavaScript using `StaticFiles`.
-2. The browser calls `GET /api/health` from `frontend/src/app.js`. The relative URL uses the same host and port as the page.
-3. FastAPI replies with `{"status":"ok"}` and the page displays **Backend připojen**. Campaign views call `/api/v1/campaigns`; the educational page loads scenario details from `/api/v1/debrief`. Try the endpoints in [Swagger UI](http://127.0.0.1:8000/docs).
+2. `frontend/src/app.js` calls `GET /api/auth/me` and shows the login page or the campaign views. The relative URLs use the same host and port as the page.
+3. Campaign views call `/api/v1/campaigns`; the educational page loads scenario details from `/api/v1/debrief`. `GET /api/health` replies with `{"status":"ok"}` for health checks. Try the endpoints in [Swagger UI](http://127.0.0.1:8000/docs).
 
 [`pyproject.toml`](../pyproject.toml) configures `backend.app.main:app` as the FastAPI CLI entry point. It refers to the `app` object in `backend/app/main.py`. Register new routes under `/api/` before the frontend mount. As the API grows, move related routes to `backend/app/routers/` and register them with `app.include_router()` before the mount. The starter uses plain HTML and JavaScript so the team can choose a frontend framework later.
 

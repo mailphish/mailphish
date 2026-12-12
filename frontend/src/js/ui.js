@@ -2,12 +2,8 @@ import { escapeHtml, fileName, stripNote } from "./format.js";
 
 export const view = document.querySelector("#view");
 
-export function setPage(title, activeNav = null) {
+export function setPage(title) {
   document.title = `${title} | MailPhish`;
-  document.querySelectorAll("[data-nav]").forEach((link) => {
-    if (link.dataset.nav === activeNav) link.setAttribute("aria-current", "page");
-    else link.removeAttribute("aria-current");
-  });
 }
 
 export function alertBox(type, message) {
