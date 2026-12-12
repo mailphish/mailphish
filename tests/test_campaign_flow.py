@@ -219,5 +219,16 @@ class CampaignFlowTests(unittest.TestCase):
         self.assertIn("Secure", response.headers["set-cookie"])
 
 
+class TemplateParserTests(unittest.TestCase):
+    def test_sender_drops_the_authors_note_in_parentheses(self):
+        from backend.app.parser import TemplateParser
+
+        scenario = TemplateParser.load_scenario("templates/emails/01-microsoft-account-alert.html")
+        self.assertEqual(
+            scenario.sender,
+            "Microsoft account team <account-security-noreply@micr0soft-verify.example>",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

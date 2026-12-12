@@ -71,7 +71,8 @@ class TemplateParser:
             if key == "Subject:":
                 meta["subject"] = val
             elif key in ("From:", "Sender:"):
-                meta["sender"] = val
+                # A trailing "(...)" is an author's note, not part of the header.
+                meta["sender"] = re.sub(r"\s*\(.*\)\s*$", "", val, flags=re.DOTALL).strip()
             elif key in ("Brand:", "Brand impersonated:"):
                 meta["brand"] = val
             elif key in ("Type:", "Category:"):
