@@ -4,7 +4,7 @@ Keep one `.html` file per fictional training example. The file contains the form
 
 Use simple HTML with inline styles for email-client compatibility. Use fictional names and content in examples. Keep the directory outside `frontend/src/` so the development server serves only the training interface files as public assets.
 
-The starter does not load templates yet. This directory is the planned source for the exercise scenario picker.
+The API loads these files for the campaign scenario picker, email previews, sending, and scenario-specific educational explanations.
 
 ## Draft scenario set
 
@@ -19,7 +19,7 @@ The draft library deliberately keeps few **message types** (the situation/pretex
 | Shared document | `05-google-drive-shared-file.html` | Google Drive |
 | Shared document | `06-onedrive-shared-file.html` | Microsoft OneDrive |
 
-All scenarios send from a fictional `*.example` domain (reserved by RFC 2606, never resolvable) styled as a realistic look-alike of the impersonated brand's real domain (e.g. `micr0soft-verify.example`, `accounts-google-security.example`) — the gap between the look-alike and the real domain is itself one of the red flags for the debrief. No official logo artwork is used anywhere; brand marks are approximated with plain CSS (colored shapes/text) using each brand's public color palette, checked against the brands' current public web presence. Each template accepts simple merge fields such as `{{recipient_name}}`, `{{recipient_email}}`, and `{{tracking_url}}`, which the backend will substitute once the exercise/scenario feature lands; until then they are plain placeholders.
+All scenarios send from a fictional `*.example` domain (reserved by RFC 2606, never resolvable) styled as a realistic look-alike of the impersonated brand's real domain (e.g. `micr0soft-verify.example`, `accounts-google-security.example`) — the gap between the look-alike and the real domain is itself one of the red flags for the debrief. No official logo artwork is used anywhere; brand marks are approximated with plain CSS (colored shapes/text) using each brand's public color palette, checked against the brands' current public web presence. Each template accepts simple merge fields such as `{{recipient_name}}`, `{{recipient_email}}`, and `{{tracking_url}}`, which the backend substitutes per recipient when sending a campaign.
 
 These are **training materials for a controlled, consented exercise only** — see the *Etika a hranice použití* section in [`RESEARCH.md`](RESEARCH.md) before reusing them outside this project.
 
