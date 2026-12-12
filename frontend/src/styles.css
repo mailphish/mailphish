@@ -493,13 +493,20 @@ textarea:focus {
   margin-top: 20px;
 }
 
-.preview-frame {
-  width: 100%;
+/* Emails are fixed-width (600px tables): render at full width, scale to fit. */
+.preview-viewport {
   height: 520px;
-  border: 0;
+  overflow: hidden;
   border-radius: 0 0 var(--radius) var(--radius);
   background: #fff;
+}
+.preview-frame {
+  width: 640px;
+  height: 520px;
+  border: 0;
+  background: #fff;
   display: block;
+  transform-origin: 0 0;
 }
 .preview-meta {
   padding: 12px 20px;
