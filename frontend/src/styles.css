@@ -121,14 +121,10 @@ h2 {
   gap: 8px;
 }
 .brand-mark {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  background: var(--accent);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-size: 0.85rem;
+  display: block;
+  width: 38px;
+  height: 18px;
+  image-rendering: pixelated;
 }
 .topbar .spacer {
   flex: 1;
