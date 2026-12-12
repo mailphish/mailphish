@@ -4,9 +4,11 @@ Click tracking + redirect for campaign links.
 Every recipient's email links to `{BASE_URL}/c/{token}`. Opening it records a
 persistent `clicked` Event (with IP / user-agent / timestamp), flips the
 recipient's `clicked` flag the first time, and then redirects to the
-educational debrief page. Unknown tokens are redirected the same way and are
-never confirmed, so the endpoint can't be used to probe which tokens are valid.
+scenario-specific educational debrief page. Unknown or unsent tokens open
+the generic educational page without recording a click.
 """
+
+from urllib.parse import urlencode
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import RedirectResponse
@@ -30,7 +32,9 @@ def track_click_and_redirect(
         select(Recipient).where(Recipient.tracking_token == token)
     ).first()
 
-    if recipient is not None:
+    debrief_url = f"{BASE_URL}{DEMO_PATH}"
+    if recipient is not None and recipient.sent:
+        debrief_url += "?" + urlencode({"file_path": recipient.campaign.scenario_path})
         now = utcnow()
         if not recipient.clicked:
             recipient.clicked = True
@@ -49,5 +53,4 @@ def track_click_and_redirect(
         )
         session.commit()
 
-    # Redirect every visitor (valid or not) to the educational page.
-    return RedirectResponse(url=f"{BASE_URL}{DEMO_PATH}", status_code=302)
+    return RedirectResponse(url=debrief_url, status_code=302)

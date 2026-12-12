@@ -26,6 +26,14 @@
         <p>Nebojte, tentokrát šlo jen o simulaci. Skutečný útočník by vás ale teď mohl dovést na falešnou přihlašovací stránku a získat vaše heslo. Věnujte prosím dvě minuty tomu, jak takový e-mail příště poznat.</p>
       </section>
 
+      <p id="scenario-status" role="status" hidden></p>
+      <section class="card card-pad" id="scenario-debrief" hidden>
+        <h2>Čeho si všimnout v tomto e-mailu</h2>
+        <p><b>Vydává se za:</b> <span id="scenario-brand"></span></p>
+        <p><b>Předmět:</b> <span id="scenario-subject"></span></p>
+        <ul class="flags" id="scenario-flags"></ul>
+      </section>
+
       <section class="card card-pad">
         <h2>Co je phishing?</h2>
         <p>Phishing je podvodný e-mail (nebo SMS či zpráva), který se vydává za někoho důvěryhodného, třeba za Microsoft, Google, přepravní společnost nebo kolegu. Cílem je přimět vás kliknout na odkaz, zadat heslo, zaplatit nebo otevřít přílohu. Útočníci proto hrají na emoce: spěch, strach, zvědavost nebo autoritu.</p>
@@ -64,5 +72,6 @@
 
       <p class="learn-foot">Tuto stránku zobrazila aplikace MailPhish v rámci školení bezpečnostního povědomí.</p>
     </main>
+    <script type="module" src="/js/exercise.js"></script>
   </body>
 </html>

@@ -1,5 +1,9 @@
 export const SENDER_NAME = "MailPhish Training";
 
+export function debriefUrl(filePath) {
+  return `/exercise/demo?${new URLSearchParams({ file_path: filePath })}`;
+}
+
 export async function api(path, { method = "GET", body } = {}) {
   const response = await fetch(path, {
     method,

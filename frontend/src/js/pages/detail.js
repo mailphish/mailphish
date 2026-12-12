@@ -1,8 +1,7 @@
-import { api, getScenarios, renderScenario } from "../api.js";
+import { api, debriefUrl, getScenarios, renderScenario } from "../api.js";
 import { escapeHtml, fileName, formatDate, formatRate, parseDate, plural } from "../format.js";
 import { alertBox, badge, meter, setPage, statusBadge, templateLabel, view } from "../ui.js";
 
-const DEBRIEF_PAGE = "/exercise/demo";
 const REFRESH_INTERVAL_MS = 10_000;
 
 // Renders the campaign detail and returns a function that stops auto-refresh.
@@ -86,7 +85,7 @@ function pageHtml({ campaign, summary, scenario, scenarios, subject, notice }) {
   const pending = summary.total_recipients - summary.emails_sent;
   const recipients = [...campaign.recipients].sort((a, b) => a.email.localeCompare(b.email));
   const clicked = recipients
-    .filter((recipient) => recipient.clicked)
+    .filter((recipient) => recipient.sent && recipient.clicked)
     .sort((a, b) => parseDate(a.clicked_at) - parseDate(b.clicked_at));
 
   const hasClicks = summary.total_clicks > 0;
@@ -105,7 +104,7 @@ function pageHtml({ campaign, summary, scenario, scenarios, subject, notice }) {
         <p>${escapeHtml(templateLabel(scenarios, campaign.file_path))}${category}</p>
       </div>
       <div class="head-actions">
-        <a class="btn btn-secondary" href="${DEBRIEF_PAGE}" target="_blank" rel="noopener">Stránka po kliknutí ↗</a>
+        <a class="btn btn-secondary" href="${escapeHtml(debriefUrl(campaign.file_path))}" target="_blank" rel="noopener">Stránka po kliknutí ↗</a>
         ${sendButton}
         <button class="btn btn-danger" id="delete-btn">Smazat</button>
       </div>
@@ -188,7 +187,7 @@ function clickedRows(clicked, emailsSent) {
 function recipientRow(recipient) {
   const sentAt = recipient.sent ? formatDate(recipient.sent_at) : badge("pending", "Čeká na odeslání");
   let result = "";
-  if (recipient.clicked) result = badge("clicked", "Kliknul/a");
+  if (recipient.sent && recipient.clicked) result = badge("clicked", "Kliknul/a");
   else if (recipient.sent) result = badge("safe", "Neklikl/a");
 
   return `<tr>${personCell(recipient)}<td>${sentAt}</td><td>${result}</td></tr>`;
