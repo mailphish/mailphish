@@ -71,15 +71,14 @@ def _campaign_read(campaign: Campaign) -> CampaignRead:
 
 
 def _campaign_summary(campaign: Campaign) -> CampaignSummary:
-    """Derives delivered/clicked/CTR from the denormalised recipient flags.
+    """Counts unique clickers among messages accepted by SMTP.
 
-    CTR follows the standard phishing-simulation definition: the share of
-    *delivered* messages whose link was followed, so it is 0 until something is
-    sent and never exceeds 100%.
+    Ignore clicks on unsent recipients, including legacy records. SMTP
+    acceptance does not prove delivery to an inbox.
     """
     total = len(campaign.recipients)
     emails_sent = sum(1 for r in campaign.recipients if r.sent)
-    total_clicks = sum(1 for r in campaign.recipients if r.clicked)
+    total_clicks = sum(1 for r in campaign.recipients if r.sent and r.clicked)
     ctr = (total_clicks / emails_sent * 100) if emails_sent else 0.0
     return CampaignSummary(
         id=campaign.id,

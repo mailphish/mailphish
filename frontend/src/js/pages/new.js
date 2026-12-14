@@ -12,7 +12,7 @@ const PREVIEW_SAMPLE = {
 };
 
 export async function renderNew() {
-  setPage("Nová kampaň", "new");
+  setPage("Nová kampaň");
   const scenarios = await getScenarios();
   const sendable = [...scenarios.values()].filter((scenario) => !scenario.is_reference);
 
@@ -31,6 +31,7 @@ export async function renderNew() {
 
   scenarioSelect.addEventListener("change", () => updatePreview(scenarioSelect.value));
   recipientsInput.addEventListener("input", () => updateRecipientCount(recipientsInput.value));
+  fitPreview(view.querySelector("#preview-viewport"), view.querySelector("#preview"));
   updatePreview(scenarioSelect.value);
 
   form.addEventListener("submit", async (event) => {
@@ -84,6 +85,17 @@ function updateRecipientCount(text) {
   } else {
     hint.textContent = RECIPIENTS_HINT;
   }
+}
+
+// Scale the fixed-width email preview down so the whole email fits the card.
+function fitPreview(viewport, frame) {
+  const fit = () => {
+    const scale = Math.min(1, viewport.clientWidth / frame.offsetWidth);
+    frame.style.transform = `scale(${scale})`;
+    frame.style.height = `${viewport.clientHeight / scale}px`;
+  };
+  new ResizeObserver(fit).observe(viewport);
+  fit();
 }
 
 let latestPreview = 0;
@@ -148,7 +160,9 @@ function pageHtml(scenarios) {
           </div>
         </div>
         <div class="preview-meta" id="preview-meta"></div>
-        <iframe class="preview-frame" id="preview" title="Náhled e-mailu" sandbox></iframe>
+        <div class="preview-viewport" id="preview-viewport">
+          <iframe class="preview-frame" id="preview" title="Náhled e-mailu" sandbox></iframe>
+        </div>
       </div>
     </form>`;
 }

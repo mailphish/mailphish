@@ -69,8 +69,7 @@ class User(SQLModel, table=True):
 
     id: Optional[int] = Field(default=None, primary_key=True)
     email: str = Field(unique=True, index=True)
-    # NEVER store the plaintext password. Hash with bcrypt/argon2 (passlib) on
-    # signup and verify on login; this column holds only the resulting hash.
+    # Salted scrypt hash; never the plaintext password.
     hashed_password: str
     is_active: bool = Field(default=True)
     created_at: datetime = Field(default_factory=utcnow)
@@ -90,7 +89,8 @@ class Session(SQLModel, table=True):
 
     id: Optional[int] = Field(default=None, primary_key=True)
     user_id: int = Field(foreign_key="users.id", index=True)
-    token: str = Field(default_factory=new_session_token, unique=True, index=True)
+    # SHA-256 digest of the opaque cookie token (not a usable session cookie).
+    token: str = Field(unique=True, index=True)
     created_at: datetime = Field(default_factory=utcnow)
     expires_at: datetime  # set by the auth layer, e.g. utcnow() + timedelta(days=7)
     # Optional context for an "active sessions" view / audit.

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>Cvičný phishing | MailPhish</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%232f5bea%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27sans-serif%27 font-size=%2717%27 font-weight=%27700%27 fill=%27white%27 text-anchor=%27middle%27%3EM%3C/text%3E%3C/svg%3E">
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/styles.css">
     <link rel="stylesheet" href="/exercise.css">
   </head>
@@ -24,6 +24,14 @@
       <section class="learn-hero">
         <h1>Kliknuli jste na odkaz v podvodném e-mailu</h1>
         <p>Nebojte, tentokrát šlo jen o simulaci. Skutečný útočník by vás ale teď mohl dovést na falešnou přihlašovací stránku a získat vaše heslo. Věnujte prosím dvě minuty tomu, jak takový e-mail příště poznat.</p>
+      </section>
+
+      <p id="scenario-status" role="status" hidden></p>
+      <section class="card card-pad" id="scenario-debrief" hidden>
+        <h2>Čeho si všimnout v tomto e-mailu</h2>
+        <p><b>Vydává se za:</b> <span id="scenario-brand"></span></p>
+        <p><b>Předmět:</b> <span id="scenario-subject"></span></p>
+        <ul class="flags" id="scenario-flags"></ul>
       </section>
 
       <section class="card card-pad">
@@ -64,5 +72,6 @@
 
       <p class="learn-foot">Tuto stránku zobrazila aplikace MailPhish v rámci školení bezpečnostního povědomí.</p>
     </main>
+    <script type="module" src="/js/exercise.js"></script>
   </body>
 </html>

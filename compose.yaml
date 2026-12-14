@@ -4,6 +4,8 @@ services:
     environment:
       BASE_URL: "${BASE_URL:-http://127.0.0.1:${MAILPHISH_PORT:-8080}}"
       DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER:-mailphish}:${POSTGRES_PASSWORD:-mailphish}@db:5432/${POSTGRES_DB:-mailphish}"
+      ADMIN_EMAIL: "${ADMIN_EMAIL:-admin@example.com}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}"
     depends_on:
       db:
         condition: service_healthy
